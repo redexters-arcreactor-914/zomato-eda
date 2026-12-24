@@ -33,6 +33,8 @@ Exploratory Data Analysis + Restaurant Recommendation System on Zomato (Bangalor
 ## Website : Oota, a Bangalore food finder
 The recommender and the rating model also run as a website, in [`web/`](web). Everything happens in the browser, so there is no server to host.
 
+**Live site** : https://redexters-arcreactor-914.github.io/zomato-eda/ (updates by itself when `web/` changes on `main`)
+
 - **Find food** : type a craving (`biryani in Koramangala under 600`) or use the filters -> ranking of `recommend_for_user`
 - **More like this** : pick a restaurant you love -> `recommend_hybrid`
 - **Areas** : compare neighbourhoods
