@@ -87,7 +87,7 @@ function start(engine) {
   const realAreas = engine.locations.filter((l) => l !== 'Unknown');
   const groups = areaGroups(engine.locations);
   const count = (key) => { const m = new Map(); engine.places.forEach((p) => p[key].forEach((c) => m.set(c, (m.get(c) || 0) + 1))); return [...m].sort((a, b) => b[1] - a[1]); };
-  const topCuisines = count('cuisines').filter(([, n]) => n >= 5).map(([c]) => engine.cuisines[c]).sort();
+  const topCuisines = count('cuisines').filter(([c, n]) => n >= 5 && engine.cuisines[c] !== 'Unknown').map(([c]) => engine.cuisines[c]).sort();
   const topTypes = count('types').filter(([t, n]) => n >= 20 && engine.types[t] !== 'Unknown').map(([t]) => engine.types[t]);
 
   // ---------------------------------------------------------- finder
@@ -266,7 +266,7 @@ function start(engine) {
 
   // ------------------------------------------------------------ idea
   const I = { area: $('i-area'), type: $('i-type'), c1: $('i-c1'), c2: $('i-c2'), cost: $('i-cost'), online: $('i-online'), table: $('i-table') };
-  const modelCuisines = count('cuisines').filter(([, n]) => n >= 20).map(([c]) => engine.cuisines[c]).sort();
+  const modelCuisines = count('cuisines').filter(([c, n]) => n >= 20 && engine.cuisines[c] !== 'Unknown').map(([c]) => engine.cuisines[c]).sort();
   I.area.append(...realAreas.filter((a) => engine.places.filter((p) => engine.locations[p.loc] === a).length >= 20).map((a) => option(a, label(a))));
   I.type.append(...topTypes.map((t) => option(t)));
   I.c1.append(...modelCuisines.map((c) => option(c, label(c))));
