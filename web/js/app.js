@@ -161,7 +161,7 @@ function start(engine) {
   const byVotes = [...engine.places].sort((a, b) => b.votes - a.votes);
   const named1 = (s, loose) => byVotes.find((p) => p.name.toLowerCase() === s) || (loose ? byVotes.find((p) => p.name.toLowerCase().includes(s)) : null);
 
-  $('ask').addEventListener('submit', (e) => { e.preventDefault(); stopTyping(); byWords($('q').value); if (innerWidth < 860) { $('q').blur(); $('count').scrollIntoView({ block: 'center' }); } });
+  $('ask').addEventListener('submit', (e) => { e.preventDefault(); if (timer) { stopTyping(); $('q').value = hello; } byWords($('q').value); if (innerWidth < 860) { $('q').blur(); $('count').scrollIntoView({ block: 'center' }); } });
   $('filters').addEventListener('submit', (e) => e.preventDefault());
   $('filters').addEventListener('input', (e) => {
     stopTyping(); $('q').value = '';
