@@ -1,166 +1,155 @@
-# zomato-eda
-Exploratory Data Analysis + Restaurant Recommendation System on Zomato (Bangalore) restaurant dataset using Python, Pandas ,Matplotlib , Seaborn and scikit-learn
+<p align="center">
+  <a href="https://redexters-arcreactor-914.github.io/zomato-eda/"><img src="assets/banner.gif" alt="Oota, the Bangalore food finder: a painted street at dusk with glowing food carts" width="100%"></a>
+</p>
 
-## Project Status :-)
-- [x] Data Cleaning & Preprocessing
-- [x] Univariate Analysis
-- [x] Bivariate/Multivariate Analysis
-- [x] Feature Engineering (restaurant level data, weighted rating, multi-hot, tags)
-- [x] Rating Prediction Models (for NEW / unrated restaurants)
-- [x] Recommendation System (popularity, content based, hybrid, preference based)
-- [x] Insights and Conclusions
+<h1 align="center">Oota, a Bangalore food finder</h1>
 
-## Notebooks (run in this order)
+<p align="center">
+  From raw Zomato data to a live website: EDA, a rating prediction model and a hybrid recommender for <b>12,463 restaurants</b>.
+</p>
 
-| # | Notebook | What it does | Output |
-|---|---|---|---|
-| 1 | `Zomato_EDA.ipynb` | Cleaning, preprocessing, univariate analysis of rate & cost | `zomato_cleaned.csv` |
-| 2 | `02_Zomato_EDA_Bivariate_Multivariate.ipynb` | Remaining univariate (votes + categorical), bivariate & multivariate analysis, stats tests | plots |
-| 3 | `03_Feature_Engineering.ipynb` | Fix broken names, unrated restaurants, 1 row per restaurant, weighted rating (IMDB formula), multi-hot, `tags` | `restaurants_processed.csv` |
-| 4 | `04_Rating_Prediction_Models.ipynb` | Baseline, Linear/Ridge, Decision Tree, Random Forest, Gradient Boosting + CV & tuning -> predict rating for NEW restaurants (cold start) | `restaurants_final.csv` |
-| 5 | `05_Recommendation_System.ipynb` | Popularity, Content based (TF-IDF + cosine), Hybrid, Preference based search + offline evaluation | - |
+<p align="center">
+  <a href="https://redexters-arcreactor-914.github.io/zomato-eda/"><b>Open the live site</b></a> ·
+  <a href="#what-i-found">Findings</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#notebooks">Notebooks</a> ·
+  <a href="#run-it-yourself">Run it</a>
+</p>
 
-> Notebooks 2-5 only need `zomato_cleaned.csv` (already in repo), so you don't need the 500mb raw file for them.
+---
 
-### Key results
-- Same restaurant is repeated ~4 times in raw data -> 51,632 rows become **12,463 unique restaurants**.
-- ~24% restaurants are unrated (NEW) -> their rating is predicted with a ML model.
-- Best rating model : **Hist Gradient Boosting** -> test RMSE 0.341, R² 0.37 (baseline RMSE 0.430), without using votes.
-- **Hybrid recommender** (0.7 x similarity + 0.3 x quality) keeps the relevance of content based (cuisine overlap 0.57)
-  while giving better rated recommendations (avg quality 3.67 -> 3.78).
+## What it does
 
+Type a craving in plain words, like `biryani in Koramangala under 600`, and get the best matches, with the reason each one was picked.
 
-## Website : Oota, a Bangalore food finder
-The recommender and the rating model also run as a website, in [`web/`](web). Everything happens in the browser, so there is no server to host.
+![Searching for biryani in Koramangala under 600 rupees](assets/find.png)
 
-**Live site** : https://redexters-arcreactor-914.github.io/zomato-eda/ (updates by itself when `web/` changes on `main`)
+- **Find food** by craving, area, cuisine and budget
+- **More like this**: name a restaurant you love and get similar ones
+- **Areas**: compare neighbourhoods by rating, price and number of places
+- **Rate my idea**: describe a new restaurant and the model predicts its rating
 
-- **Find food** : type a craving (`biryani in Koramangala under 600`) or use the filters -> ranking of `recommend_for_user`
-- **More like this** : pick a restaurant you love -> `recommend_hybrid`
-- **Areas** : compare neighbourhoods
-- **Rate my idea** : describe a new restaurant -> the tuned Hist Gradient Boosting model predicts its rating
+![Predicting the rating of a new cafe in Indiranagar](assets/idea.png)
 
-One difference from the notebook : a search result must serve the cuisine you asked for, matching only the area is not enough.
+The recommender and the model run fully in the browser, so there is no server. Automated tests check them against the Python results.
 
-```bash
-cd web && npm start        # then open http://localhost:8000
-npm test                   # checks the browser version against the python results
-python tools/build_data.py # rebuilds web/data from restaurants_final.csv (needs pandas, scikit-learn)
+## Results
+
+| | Result | Compared with |
+|---|---|---|
+| **Rating prediction** (tuned Hist Gradient Boosting) | RMSE **0.341**, R² **0.37** | RMSE 0.430 when always guessing the average |
+| **Hybrid recommender**, relevance (cuisine overlap) | **0.57** | 0.11 for random picks |
+| **Hybrid recommender**, average quality of picks | **3.78** | 3.67 for content-based only |
+
+The model does not use votes, because a new restaurant has none.
+
+## What I found
+
+- **Table booking is the strongest yes-or-no signal.** Places that take bookings are rated about 4.1, the others about 3.6.
+- **Expensive places are rated higher, but cheap gems are common.** The average goes from 3.57 (budget) to 4.16 (luxury).
+- **Online ordering makes only a small difference:** 3.72 with it, 3.66 without.
+- **Popular places are rarely bad.** Votes and rating move together (Spearman 0.70).
+- **The raw data hides two traps.** Each restaurant appears about 4 times, and about 24% of restaurants were never rated.
+
+| Table booking and rating | What the rating model relies on |
+|---|---|
+| ![Rating with and without table booking](plots/rating_vs_book_table.png) | ![Most important features](plots/feature_importance.png) |
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Raw data<br/>51,632 rows] --> B[Clean and merge<br/>12,463 restaurants]
+  B --> C[Weighted rating]
+  B --> D[Tags: cuisine, type,<br/>price, area]
+  B --> E[Rating model<br/>for unrated places]
+  C --> F[Quality score]
+  E --> F
+  D --> G[TF-IDF + cosine similarity]
+  F --> H[Hybrid ranking]
+  G --> H
+  H --> I[Website]
 ```
 
-## Dataset Used : 
+1. **Weighted rating:** a 4.9 from 5 people should not beat a 4.7 from 5,000. Like IMDB's formula, places with few votes are pulled towards the average.
+2. **New restaurants:** unrated places get a predicted rating, so they can be recommended too.
+3. **Similarity:** each restaurant becomes a set of tags. TF-IDF gives rare tags more weight, and cosine similarity compares two places.
+4. **Hybrid score:** `0.7 × similarity + 0.3 × quality`, so results are relevant and also good.
 
-You can download it from Kaggle (link added): [Zomato Bangalore Restaurants](https://www.kaggle.com/datasets/himanshupoddar/zomato-bangalore-restaurants)
+| Comparing the rating models | Comparing the recommenders |
+|---|---|
+| ![Model comparison](plots/model_comparison.png) | ![Recommender evaluation](plots/recommender_evaluation.png) |
 
+## Notebooks
 
+| # | Notebook | What it covers |
+|---|---|---|
+| 1 | [Zomato_EDA](Zomato_EDA.ipynb) | Cleaning, missing values, rating and cost distributions |
+| 2 | [Bivariate and multivariate EDA](02_Zomato_EDA_Bivariate_Multivariate.ipynb) | What affects ratings, with statistical tests |
+| 3 | [Feature engineering](03_Feature_Engineering.ipynb) | One row per restaurant, weighted rating, tags |
+| 4 | [Rating prediction](04_Rating_Prediction_Models.ipynb) | Baseline to tuned gradient boosting, error analysis |
+| 5 | [Recommendation system](05_Recommendation_System.ipynb) | Popularity, content-based, hybrid, and evaluation |
 
+<details>
+<summary><b>More charts</b></summary>
+<br>
 
-## What is covered till now : 
-- Removed the irrelevant text columns ( Some related to NLP and stuff )
-- Fixed inconsistent `rate` and `approx_cost` columns
-- Text standardization (whitespace removal, title casing)
-- Null value handling (median fill, Unknown fill, dropped, high-null cols)
-- Binary encoding (`online_order` , `book_table` -> 0/1)
-- Feature engineering: `price_category` , `rating_category` (binning)
-- Univariate analysis on `rate` and `cost_for_two`
-    - Distribution plots, skewness, kurtosis, outlier detection
-    - Compared Log1p, Sqrt, Yeo-Johnson transformation to fix right skewed cost data
-  
+**Ratings**
 
-> Also I added descriptions of steps in notebook file ( you can read for better understanding)
+![Rating distribution](plots/rating_distribution_mean_median.png)
+![Rating boxplot](plots/rating_boxplot.png)
 
+**Raw and weighted rating**
 
-## Tools used
-Pandas, Numpy, Matplotlib ,Seaborn, SciPy, Scikit-learn.
+![Weighted rating](plots/weighted_rating.png)
 
-## To run this notebook 
-1. Just download the dataset `.csv` file from kaggle (about 500+ mb size)
-2. Place that `zomato.csv` in same folder where u kept the notebook
-3. Run it .
+**Correlation heatmap**
 
-## Output Files
-- `zomato_cleaned.csv` : Cleaned dataset generated after preprocessing (9MB)
-  - 51632 rows, 12 columns, 0 nulls
-- `restaurants_processed.csv` : restaurant level dataset with engineered features (12463 rows)
-- `restaurants_final.csv` : above + `predicted_rate` for NEW restaurants + final `quality_score` used by the recommender
+![Correlation heatmap](plots/correlation_heatmap.png)
 
+**Fixing the skewed cost column: log1p, square root and Yeo-Johnson**
 
+![Log1p](plots/log1p_cost_transform.png)
+![Square root](plots/sqrt_cost_transform.png)
+![Yeo-Johnson](plots/yeojohnson_cost_transform.png)
 
-## Sample Visualizations
+</details>
 
+## Run it yourself
 
-### 1. Rating Distribution (Mean vs Median)
+**Website**
 
-![Rating Distribution](plots/rating_distribution_mean_median.png)
+```bash
+cd web
+npm start   # then open http://localhost:8000
+npm test    # checks the browser version against the Python results
+```
 
-------
+**Notebooks**
 
-### 2. Rating Boxplot 
+```bash
+pip install jupyter pandas numpy matplotlib seaborn scipy scikit-learn
+jupyter notebook
+```
 
-Boxplot for detecting the potential outliers.
+Notebooks 2 to 5 run with the files in this repo. Only notebook 1 needs the raw file (about 500 MB): download it from [Kaggle](https://www.kaggle.com/datasets/himanshupoddar/zomato-bangalore-restaurants) and put `zomato.csv` in this folder.
 
-![Rating Boxplot](plots/rating_boxplot.png)
+| Data file | What's inside |
+|---|---|
+| `zomato_cleaned.csv` | Cleaned data, 51,632 rows |
+| `restaurants_processed.csv` | One row per restaurant with engineered features |
+| `restaurants_final.csv` | The above, plus predicted ratings and the final quality score |
 
+## Limitations
 
-------- 
+- The data was collected around 2019, so prices have changed and some places may have closed.
+- There is no user history, so results are not personalised.
+- The recommender was evaluated offline, not with real users.
 
-### 3. Log Transformation
+**Next:** use the customer reviews in the raw data, to match places on taste and not only on cuisine.
 
-Log1p transformation reduces skewness significantly.
+## Built with
 
-![Log Distribution](plots/log1p_cost_transform.png)
+Python, pandas, NumPy, SciPy, scikit-learn, Matplotlib, Seaborn, JavaScript, GitHub Pages
 
-
-----------
-
-### 4. Sqrt Transformation
-
-This is gentle squashing transformation , it is stronger than doing nothing but weaker than log transform.
-
-
-
-![Sqrt Distribution](plots/sqrt_cost_transform.png)
-
-------------
-
-
-### 5. Yeo-Johnson Transformation
-
-Power transformation applied to improve normality.
-
-![Yeo Johnson Distribution](plots/yeojohnson_cost_transform.png)
-
-
-
-
-------------
-
-### 6. Rating vs Table Booking (Bivariate)
-
-![Rating vs Book Table](plots/rating_vs_book_table.png)
-
-------------
-
-### 7. Correlation Heatmap
-
-![Correlation Heatmap](plots/correlation_heatmap.png)
-
-------------
-
-### 8. Raw vs Weighted Rating
-
-Restaurants with few votes get pulled towards the global mean.
-
-![Weighted Rating](plots/weighted_rating.png)
-
-------------
-
-### 9. Rating Prediction : Model Comparison
-
-![Model Comparison](plots/model_comparison.png)
-
-------------
-
-### 10. Recommender Evaluation
-
-![Recommender Evaluation](plots/recommender_evaluation.png)
+<sub>"Oota" is Kannada for a meal. This is a student project and is not connected to Zomato.</sub>
