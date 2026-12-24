@@ -30,6 +30,24 @@ Exploratory Data Analysis + Restaurant Recommendation System on Zomato (Bangalor
   while giving better rated recommendations (avg quality 3.67 -> 3.78).
 
 
+## Website : Oota, a Bangalore food finder
+The recommender and the rating model also run as a website, in [`web/`](web). Everything happens in the browser, so there is no server to host.
+
+**Live site** : https://redexters-arcreactor-914.github.io/zomato-eda/ (updates by itself when `web/` changes on `main`)
+
+- **Find food** : type a craving (`biryani in Koramangala under 600`) or use the filters -> ranking of `recommend_for_user`
+- **More like this** : pick a restaurant you love -> `recommend_hybrid`
+- **Areas** : compare neighbourhoods
+- **Rate my idea** : describe a new restaurant -> the tuned Hist Gradient Boosting model predicts its rating
+
+One difference from the notebook : a search result must serve the cuisine you asked for, matching only the area is not enough.
+
+```bash
+cd web && npm start        # then open http://localhost:8000
+npm test                   # checks the browser version against the python results
+python tools/build_data.py # rebuilds web/data from restaurants_final.csv (needs pandas, scikit-learn)
+```
+
 ## Dataset Used : 
 
 You can download it from Kaggle (link added): [Zomato Bangalore Restaurants](https://www.kaggle.com/datasets/himanshupoddar/zomato-bangalore-restaurants)

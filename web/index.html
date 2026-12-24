@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oota, the Bangalore food finder</title>
+<meta name="claude:search" content="A restaurant finder for Bangalore. Type a craving in plain words, filter by area, cuisine and budget, find places similar to one you love, compare neighbourhoods, and predict the rating of a restaurant idea. A painted dusk street plays behind the title and an auto-rickshaw drives along a road as you scroll.">
+<meta name="description" content="Find where to eat in Bangalore. Search 12,463 restaurants by craving, area and budget, find places like one you love, and predict the rating of your own restaurant idea.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b1220">
+<link rel="icon" href="media/icon.svg">
+<link rel="preload" as="image" href="media/street.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#find">Skip to the food finder</a>
+<header class="top" id="top">
+  <a class="logo" href="#home">Oota</a>
+  <nav aria-label="Main">
+    <a href="#find">Find food</a><a href="#like">More like this</a><a href="#areas">Areas</a><a href="#idea">Rate my idea</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="scene" aria-hidden="true">
+    <video id="street" poster="media/street.webp" muted loop playsinline preload="none"></video>
+    <div class="dusk"></div>
+  </div>
+  <div class="pitch">
+    <h1>What are you hungry&nbsp;for?</h1>
+    <p>12,463 Bangalore restaurants, matched to your craving, your area and your budget.</p>
+    <div class="acts"><a class="btn solid" href="#find">Find food</a><a class="btn" href="#idea">Rate my restaurant idea</a></div>
+  </div>
+</section>
+
+<section class="finder" id="find" aria-labelledby="find-h">
+  <h2 id="find-h" class="sr">Find food</h2>
+  <div class="window">
+    <form id="ask" class="ask" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <label class="sr" for="q">Say what you want to eat</label>
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Try: dosa in Jayanagar under 300">
+      <button class="btn solid" type="submit">Search</button>
+    </form>
+    <div class="cols">
+      <form id="filters" class="filters" aria-label="Filters">
+        <div class="field"><label for="f-cuisine">Cuisine</label><select id="f-cuisine"></select></div>
+        <div class="field"><label for="f-area">Area</label><select id="f-area"></select></div>
+        <div class="field"><label for="f-type">Kind of place</label><select id="f-type"></select></div>
+        <div class="field"><label for="f-cost">Bill for two <output id="cost-out" for="f-cost"></output></label><input id="f-cost" type="range" min="0" max="12" step="1"></div>
+        <label class="check"><input id="f-online" type="checkbox"> Delivers online</label>
+        <label class="check"><input id="f-table" type="checkbox"> Takes table bookings</label>
+        <button type="button" id="reset" class="link">Clear filters</button>
+      </form>
+      <div class="results">
+        <p id="count" class="count" role="status">Setting the tables…</p>
+        <ul id="cards" class="cards"></ul>
+        <button type="button" id="more" class="btn" hidden>Show more places</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="like wrap" id="like" aria-labelledby="like-h">
+  <div class="head rise">
+    <h2 id="like-h">Loved a place? Find its cousins.</h2>
+    <p>Name a restaurant you like. We look for the same food, the same sort of place and a similar bill, then favour the better rated ones.</p>
+  </div>
+  <div class="pick rise">
+    <label for="place">A restaurant you love</label>
+    <div class="combo">
+      <input id="place" type="text" role="combobox" aria-expanded="false" aria-controls="place-list" aria-autocomplete="list" autocomplete="off" placeholder="Start typing a name">
+      <ul id="place-list" role="listbox" aria-label="Matching restaurants" hidden></ul>
+    </div>
+    <label class="check"><input id="same" type="checkbox"> Only in the same area</label>
+  </div>
+  <div class="family">
+    <div id="liked" class="liked"></div>
+    <ol id="cousins" class="cousins"></ol>
+  </div>
+</section>
+
+<section class="areas" id="areas" aria-labelledby="areas-h">
+  <div class="wrap">
+    <div class="head rise">
+      <h2 id="areas-h">Pick a neighbourhood, not just a restaurant.</h2>
+      <p>Tap an area to see its best food.</p>
+    </div>
+    <div class="sorts" role="group" aria-label="Sort areas">
+      <button type="button" data-sort="great" aria-pressed="true">Best rated</button>
+      <button type="button" data-sort="cost" aria-pressed="false">Cheapest</button>
+      <button type="button" data-sort="n" aria-pressed="false">Most places</button>
+    </div>
+    <ul id="area-list" class="area-list"></ul>
+  </div>
+</section>
+
+<section class="idea wrap" id="idea" aria-labelledby="idea-h">
+  <div class="head rise">
+    <h2 id="idea-h">Thinking of opening a place?</h2>
+    <p>Describe it, and a model trained on nearly 9,500 rated restaurants guesses the rating it would get.</p>
+  </div>
+  <div class="plan">
+    <form id="plan" class="filters">
+      <div class="field"><label for="i-area">Area</label><select id="i-area"></select></div>
+      <div class="field"><label for="i-type">Kind of place</label><select id="i-type"></select></div>
+      <div class="field"><label for="i-c1">Main cuisine</label><select id="i-c1"></select></div>
+      <div class="field"><label for="i-c2">Second cuisine</label><select id="i-c2"></select></div>
+      <div class="field"><label for="i-cost">Bill for two <output id="i-cost-out" for="i-cost"></output></label><input id="i-cost" type="range" min="1" max="12" step="1"></div>
+      <label class="check"><input id="i-online" type="checkbox"> Delivers online</label>
+      <label class="check"><input id="i-table" type="checkbox"> Takes table bookings</label>
+    </form>
+    <div class="verdict" aria-live="polite">
+      <p class="big"><span id="rate">–</span><small>out of 5</small></p>
+      <p id="rank"></p>
+      <h3>What moves the guess</h3>
+      <ul id="moves" class="moves"></ul>
+      <p class="fine">On restaurants it had never seen, the model was off by 0.27 stars on average. It spots patterns in the data and can't judge your cooking.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="scene" aria-hidden="true"><img src="media/street.webp" alt="" loading="lazy" width="1280" height="720"></div>
+  <div class="wrap">
+    <p class="bye">Oota aytha?</p>
+    <p>That's Kannada for "have you eaten?", and how Bangalore says hello.</p>
+    <p class="fine">Built on the <a href="https://www.kaggle.com/datasets/himanshupoddar/zomato-bangalore-restaurants">Zomato Bangalore dataset</a> from Kaggle. It was collected around 2019, so prices will have gone up and some places may have closed. A student project, not connected to Zomato. <a href="https://github.com/redexters-arcreactor-914/zomato-eda">See the notebooks and code</a>.</p>
+  </div>
+</footer>
+
+<nav class="road" id="road" aria-label="Sections">
+  <div class="lane">
+    <a href="#find">Find food</a><a href="#like">More like this</a><a href="#areas">Areas</a><a href="#idea">Rate my idea</a>
+    <svg class="auto" id="auto" viewBox="0 0 84 58" aria-hidden="true">
+      <path class="beam" d="M76 36 L84 32 V48 L76 42Z" fill="#ffdf9a"/>
+      <path d="M8 46 V22 Q8 6 24 5 H52 Q60 5 64 13 L70 27 Q77 29 77 36 V46Z" fill="#26242b"/>
+      <path d="M6 24 Q6 3 24 3 H53 Q61 3 65 11 L67 16 H12 V26 H6Z" fill="#f4b731"/>
+      <path d="M52 16 H63 L68 28 H52Z" fill="#bcd3dc"/>
+      <path d="M16 18 H30 V32 H16Z" fill="#4b3a3a"/><path d="M34 18 H48 V44 H34Z" fill="#5d4638"/>
+      <path d="M8 36 H77 V40 H8Z" fill="#f4b731"/><circle cx="75" cy="35" r="3" fill="#fff1c4"/>
+      <g class="wheel"><circle cx="20" cy="47" r="8" fill="#121016"/><circle cx="20" cy="47" r="3.4" fill="#a7a0ad"/><path d="M20 41v12M14 47h12" stroke="#a7a0ad" stroke-width="1.4"/></g>
+      <g class="wheel"><circle cx="65" cy="47" r="8" fill="#121016"/><circle cx="65" cy="47" r="3.4" fill="#a7a0ad"/><path d="M65 41v12M59 47h12" stroke="#a7a0ad" stroke-width="1.4"/></g>
+    </svg>
+  </div>
+</nav>
+<noscript><p class="wrap">The food finder needs JavaScript to run.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
